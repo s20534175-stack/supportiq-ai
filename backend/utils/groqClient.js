@@ -1,5 +1,5 @@
-const fetch = require("node-fetch");
-
+// Uses Node's built-in global fetch (Node 18+) instead of the node-fetch package,
+// which had connection-handling issues ("Premature close") when deployed on Render.
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 const VALID_SENTIMENTS = ["Positive", "Neutral", "Negative"];
@@ -28,7 +28,6 @@ Rules:
 - Respond with raw JSON only, nothing else.`;
 
 function safeParseJson(text) {
-  // Strip markdown code fences if the model adds them despite instructions
   const cleaned = text.replace(/```json|```/g, "").trim();
   const firstBrace = cleaned.indexOf("{");
   const lastBrace = cleaned.lastIndexOf("}");
@@ -50,48 +49,52 @@ function fallbackResult() {
   };
 }
 
-/**
- * Calls Groq's chat completion API to classify a support ticket.
- * Falls back to safe defaults (and aiError: true) if anything goes wrong,
- * so a single bad row never crashes a whole CSV upload batch.
- */
+async function callGroqOnce(subject, description) {
+  const response = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+      temperature: 0.2,
+      max_tokens: 200,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: `Subject: ${subject}\nDescription: ${description}`,
+        },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Groq API error ${response.status}: ${errText}`);
+  }
+
+  const data = await response.json();
+  return data?.choices?.[0]?.message?.content || "";
+}
+
 async function analyzeTicket(subject, description) {
   if (!process.env.GROQ_API_KEY) {
     console.warn("GROQ_API_KEY not set - using fallback classification");
     return fallbackResult();
   }
 
+  let text = "";
   try {
-    const response = await fetch(GROQ_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-        temperature: 0.2,
-        max_tokens: 200,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: `Subject: ${subject}\nDescription: ${description}`,
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Groq API error:", response.status, errText);
-      return fallbackResult();
+    try {
+      text = await callGroqOnce(subject, description);
+    } catch (firstErr) {
+      console.warn("Groq call failed, retrying once:", firstErr.message);
+      text = await callGroqOnce(subject, description);
     }
 
-    const data = await response.json();
-    const text = data?.choices?.[0]?.message?.content || "";
     const parsed = safeParseJson(text);
-
     if (!parsed) return fallbackResult();
 
     return {
@@ -102,7 +105,7 @@ async function analyzeTicket(subject, description) {
       aiError: false,
     };
   } catch (err) {
-    console.error("analyzeTicket failed:", err.message);
+    console.error("analyzeTicket failed after retry:", err.message);
     return fallbackResult();
   }
 }
