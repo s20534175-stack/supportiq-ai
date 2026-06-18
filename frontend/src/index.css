@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --color-ink: #0f172a;
+  --color-canvas: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-border: #e3e6ee;
+  --color-accent: #4f46e5;
+  --color-accent-soft: #eef0fd;
+
+  /* Signal colors - the recurring motif used for priority + sentiment across the app */
+  --signal-urgent: #dc2626;
+  --signal-high: #ea580c;
+  --signal-medium: #d97706;
+  --signal-low: #64748b;
+
+  --signal-positive: #16a34a;
+  --signal-neutral: #64748b;
+  --signal-negative: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', monospace;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+}
+
+/* Visible keyboard focus everywhere - accessibility floor */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* thin custom scrollbar for the dense table views */
+.thin-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #cbd2e1; border-radius: 8px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }

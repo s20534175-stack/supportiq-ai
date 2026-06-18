@@ -1,0 +1,11 @@
+subject,description,customerName,customerEmail,status
+Cannot log into my account,I have tried resetting my password three times and it still says invalid credentials. This is extremely frustrating since I need to access my invoices urgently.,Asha Rao,asha.rao@example.com,open
+Charged twice for the same order,I was charged twice for order #4521 this morning. Please refund the duplicate charge as soon as possible.,Vikram Shah,vikram.shah@example.com,open
+Love the new dashboard update,Just wanted to say the new analytics dashboard looks great and is much faster than before. Nice work team!,Priya Menon,priya.menon@example.com,resolved
+Shipment stuck in transit for 10 days,My package has been stuck at the same location for over a week with no updates. Can someone check on this?,Daniel Lee,daniel.lee@example.com,open
+How do I export my data,Is there a way to export all my account data to a spreadsheet for backup purposes?,Fatima Al-Sayed,fatima.alsayed@example.com,open
+App crashes when uploading large files,Every time I try to upload a file larger than 10MB the app crashes and I lose my progress. This needs to be fixed urgently as it is blocking my work.,Carlos Mendes,carlos.mendes@example.com,open
+Question about pricing plans,Could you clarify the difference between the Pro and Business plans? I am trying to decide which one fits our team.,Wei Zhang,wei.zhang@example.com,pending
+Server downtime affecting all users,Our entire team has been unable to access the platform for the last two hours. This is a critical outage affecting our business operations.,Olumide Adeyemi,olumide.adeyemi@example.com,open
+Great customer support experience,Just wanted to thank your support agent for resolving my issue so quickly yesterday. Excellent service!,Nina Petrova,nina.petrova@example.com,resolved
+Unable to update billing address,The billing address field on my account page does not save no matter how many times I try.,Tom Walsh,tom.walsh@example.com,open
